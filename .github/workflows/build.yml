@@ -37,11 +37,18 @@ jobs:
             defaultConfig {
               applicationId 'com.mictest.tv'
               minSdk 31
-              targetSdk 32
-              versionCode 1
-              versionName '1.0'
+              targetSdk 35
+              versionCode 2
+              versionName '1.1'
             }
           }
+          EOF
+          mkdir -p app/src/main/res/values-v35 app/src/main/res/values
+          cat > app/src/main/res/values/styles.xml <<'EOF'
+          <resources><style name="AppTheme" parent="android:style/Theme.Material.NoActionBar"/></resources>
+          EOF
+          cat > app/src/main/res/values-v35/styles.xml <<'EOF'
+          <resources><style name="AppTheme" parent="android:style/Theme.Material.NoActionBar"><item name="android:windowOptOutEdgeToEdgeEnforcement">true</item></style></resources>
           EOF
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -50,7 +57,7 @@ jobs:
             <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
             <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
             <uses-feature android:name="android.hardware.microphone" android:required="false"/>
-            <application android:label="TV Mic Test" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false">
+            <application android:label="TV Mic Test" android:theme="@style/AppTheme" android:allowBackup="false">
               <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="landscape">
                 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/><category android:name="android.intent.category.LEANBACK_LAUNCHER"/></intent-filter>
               </activity>
@@ -90,10 +97,10 @@ jobs:
           }
           EOF
           gradle --no-daemon assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk TV-Mic-Test.apk
+          cp app/build/outputs/apk/debug/app-debug.apk TV-Mic-Test-v1.1.apk
       - name: Publish APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v1.0 >/dev/null 2>&1 || gh release create v1.0 --title 'TV Mic Test' --notes 'Local microphone diagnostic; no recordings saved or uploaded.'
-          gh release upload v1.0 TV-Mic-Test.apk --clobber
+          gh release view v1.1 >/dev/null 2>&1 || gh release create v1.1 --title 'TV Mic Test 1.1' --notes 'Local microphone diagnostic; no recordings saved or uploaded.'
+          gh release upload v1.1 TV-Mic-Test-v1.1.apk --clobber
